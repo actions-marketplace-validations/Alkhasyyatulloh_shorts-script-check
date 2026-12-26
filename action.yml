@@ -1,0 +1,21 @@
+name: 'Shorts Script Check'
+description: 'Check a short-form video script file has a hook in the first line and a call to action.'
+author: 'Al Kh'
+branding:
+  icon: 'video'
+  color: 'red'
+inputs:
+  path:
+    description: 'Path to script file'
+    required: false
+    default: 'script.md'
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        f="${{ inputs.path }}"
+        test -f "$f" || { echo "::error::Missing $f"; exit 1; }
+        head -5 "$f" | grep -qi 'hook' || echo "::warning::No HOOK in first 5 lines"
+        grep -qi 'follow\|subscribe\|comment' "$f" || echo "::warning::No CTA found"
+        echo "Shorts Script Check done: $f"
